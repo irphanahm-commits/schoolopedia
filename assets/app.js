@@ -250,7 +250,7 @@
       if (items.length === 0) {
         box.innerHTML =
           `<div class="finder-header">No matches for "${escapeHtml(query)}"</div>` +
-          `<div style="padding:0.9rem 1rem;font-size:0.9rem;color:#4E5652;">No school, city, or country matched yet. <a class="inline-link" href="/schools/?q=${encodeURIComponent(query)}">Browse all 750+ schools</a> or <a class="inline-link" href="/submit-school/">add this school for free</a>.</div>`;
+          `<div style="padding:0.9rem 1rem;font-size:0.9rem;color:#4E5652;">No school, city, or country matched yet. <a class="inline-link" href="/schools/?q=${encodeURIComponent(query)}">Browse all 2,000+ schools</a> or <a class="inline-link" href="/submit-school/">add this school for free</a>.</div>`;
         setExpanded(true);
         return;
       }
