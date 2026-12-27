@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "schoolopedia-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/countries/*", "/alumni/*", "/networks/*", "/articles/*", "/api/*", "/badges/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "schoolopedia-directory-db",
+      "database_id": "4aa6daf4-91b0-47e0-a69e-0c5f8176aa83"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "schoolopedia.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.schoolopedia.com",
+      "custom_domain": true
+    }
+  ],
+  "triggers": {
+    "crons": ["0 4 * * *", "0 5 1 * *"]
+  }
+}
