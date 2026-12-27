@@ -1083,16 +1083,39 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
     }
 
     canon_path = "/" if lang == "en" else f"/{lang}/"
+    # Build kinetic marquee of real Top-10-ready global cities (verified 200-OK city pages)
+    city_counts: dict[tuple[str, str, str, str], int] = Counter()
+    for _s in schools:
+        city_counts[(_s["region"], _s["country"], _s["city_slug"], _s["city"])] += 1
+    top_marquee_cities = [
+        k for k, cnt in sorted(city_counts.items(), key=lambda x: (-x[1], x[0][3])) if cnt >= 10
+    ][:18]
+    marquee_items = "".join(
+        f'<a class="marquee-chip" href="/countries/{esc(r)}/{esc(c)}/{esc(cs)}/">'
+        f'<span>{esc(cn)}</span><strong>Top 10</strong></a>'
+        for r, c, cs, cn in top_marquee_cities
+    )
+    marquee_html = (
+        f'<section class="city-marquee-band" aria-label="Featured Top 10 City School Rankings">'
+        f'<div class="city-marquee-mask">'
+        f'<div class="city-marquee-track">'
+        f'<span class="marquee-label"><span class="live-pulse-dot" aria-hidden="true"></span>Top 100 World Cities</span>'
+        f'{marquee_items}'
+        f'<span class="marquee-label city-marquee-clone" aria-hidden="true"><span class="live-pulse-dot"></span>Top 100 World Cities</span>'
+        f'{"".join(f"<a class=\"marquee-chip city-marquee-clone\" tabindex=\"-1\" aria-hidden=\"true\" href=\"/countries/{esc(r)}/{esc(c)}/{esc(cs)}/\"><span>{esc(cn)}</span><strong>Top 10</strong></a>" for r, c, cs, cn in top_marquee_cities)}'
+        f'</div></div></section>'
+    )
     body = f"""
 <section class="hero hero-showcase">
   <div class="hero-backdrop" aria-hidden="true">
-    <div class="hero-aurora"></div>
     <img class="hero-bg-img" src="/assets/images/hero-campus.webp" srcset="/assets/images/thumbs/hero-campus.webp 640w, /assets/images/hero-campus.webp 1120w" sizes="100vw" alt="Sunlit limestone courtyard and botanical gardens of a leading international school" width="1120" height="630" loading="eager" fetchpriority="high" decoding="async">
     <div class="hero-scrim"></div>
+    <div class="hero-aurora"></div>
+    <div class="hero-grid-lines"></div>
   </div>
   <div class="container hero-grid">
     <div>
-      <span class="eyebrow anim-stagger-1"><span class="live-pulse-dot" aria-hidden="true"></span><span class="eyebrow-shimmer" data-i18n="hero_eyebrow">{esc(strings["hero_eyebrow"])}</span></span>
+      <span class="eyebrow hero-eyebrow-pill anim-stagger-1"><span class="live-pulse-dot" aria-hidden="true"></span><span class="eyebrow-shimmer" data-i18n="hero_eyebrow">{esc(strings["hero_eyebrow"])}</span></span>
       <h1 class="anim-stagger-1" data-i18n="hero_h1">{esc(strings["hero_h1"])}</h1>
       <p class="hero-lead anim-stagger-2" data-i18n="hero_lead">{esc(strings["hero_lead"])}</p>
 
@@ -1147,9 +1170,11 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
   </div>
 </section>
 
+{marquee_html}
+
 <section class="band band-tint reveal" id="editorial-showcase">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <div class="section-head-copy">
         <span class="eyebrow" data-i18n="showcase_eyebrow">{esc(strings["showcase_eyebrow"])}</span>
         <h2 data-i18n="showcase_title">{esc(strings["showcase_title"])}</h2>
@@ -1158,7 +1183,7 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
       <a class="btn btn-primary" href="/submit-school/" data-i18n="list_free">{esc(strings["list_free"])}</a>
     </div>
     <div class="row g-4">
-      <div class="col-md-4">
+      <div class="col-md-4" data-reveal style="--reveal-delay:40ms;">
         <article class="showcase-card">
           <div class="showcase-img-wrap">
             <img {responsive_img_attrs("/assets/images/methodology-library.webp", "(max-width: 767px) 92vw, 380px")} alt="Sunlit academic reading hall representing Schoolopedia's 100-point rubric" width="400" height="225" loading="lazy" decoding="async">
@@ -1171,7 +1196,7 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
           </div>
         </article>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-4" data-reveal style="--reveal-delay:120ms;">
         <article class="showcase-card">
           <div class="showcase-img-wrap">
             <img {responsive_img_attrs("/assets/images/global-students.webp", "(max-width: 767px) 92vw, 380px")} alt="Diverse secondary students collaborating inside an international school atrium" width="400" height="300" loading="lazy" decoding="async">
@@ -1187,7 +1212,7 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
           </div>
         </article>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-4" data-reveal style="--reveal-delay:200ms;">
         <article class="showcase-card">
           <div class="showcase-img-wrap">
             <img {responsive_img_attrs("/assets/images/network-campus.webp", "(max-width: 767px) 92vw, 380px")} alt="Modern international school quadrangle and manicured green lawns" width="400" height="300" loading="lazy" decoding="async">
@@ -1206,9 +1231,9 @@ def build_homepage(schools: list[dict], top_100: list[dict], networks_map: dict,
 
 <section class="band band-canvas" id="top-100-ledger">
   <div class="container">
-    <div class="dyn-ribbon mb-3" data-rankings-ribbon>
+    <div class="dyn-ribbon mb-3" data-rankings-ribbon data-reveal>
       <div>
-        <span class="eyebrow" style="color:#E3B861;">Live Dynamic Ranking Engine</span>
+        <span class="eyebrow" style="color:#E3B861;"><span class="live-pulse-dot" aria-hidden="true"></span>Live Dynamic Ranking Engine</span>
         <p class="mb-0 small" style="color:#DCE5E0;">Scores refresh with daily public news sentiment signals (04:00 UTC) and auto re-rank on the 1st of every month. Last scan: <strong>{esc(DYNAMIC_META.get("last_daily_scan", BUILD_DATE))}</strong> · Next monthly re-rank: <strong>{esc(DYNAMIC_META.get("next_monthly_rerank", next_monthly_rerank_iso()))}</strong> · Signals: <strong>{DYNAMIC_META.get("signals_count", 0)}</strong>.</p>
       </div>
       <a class="btn btn-mint" href="/ranking-updates/">View Live Movers &rarr;</a>

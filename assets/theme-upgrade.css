@@ -754,10 +754,16 @@ a { text-decoration: none; }
 }
 
 /* ============================================================================
-   MotionSites.ai & ReactBits.dev Inspired Editorial Motion System
-   (Pure CSS GPU-composited — zero WebGL crashes, zero React runtime bloat,
-    strictly respecting prefers-reduced-motion: reduce & SSR opacity: 1)
+   MotionSites.ai & ReactBits.dev Editorial Motion System
+   (Pure CSS GPU-composited + lightweight progressive vanilla JS — zero WebGL
+    crashes, zero React runtime bloat, strict prefers-reduced-motion & SSR parity)
    ============================================================================ */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
 
 /* Top Reading & Scrollytelling Progress Rail */
 .scroll-progress-bar {
@@ -769,30 +775,64 @@ a { text-decoration: none; }
   z-index: 999;
   transform-origin: 0% 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #14533C 0%, #4CD4A0 55%, #E3B861 100%);
+  background: linear-gradient(90deg, #14533C 0%, #4CD4A0 50%, #E3B861 100%);
+  box-shadow: 0 0 12px rgba(76, 212, 160, 0.55);
   pointer-events: none;
   will-change: transform;
 }
 
-/* Subtle Aurora Gradient Drift behind Hero Photo Scrim */
+/* Visible Layered Hero Aurora Mesh (blended ABOVE the scrim so it shines clearly) */
 .hero-aurora {
   position: absolute;
-  inset: -12% -8%;
+  inset: -18% -12%;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0.42;
+  z-index: 1;
+  opacity: 0.68;
+  mix-blend-mode: screen;
   background:
-    radial-gradient(circle 42vw at 18% 28%, rgba(76, 212, 160, 0.30), transparent 62%),
-    radial-gradient(circle 36vw at 84% 22%, rgba(227, 184, 97, 0.24), transparent 60%),
-    radial-gradient(circle 30vw at 62% 84%, rgba(20, 83, 60, 0.38), transparent 65%);
-  animation: auroraDrift 18s ease-in-out infinite alternate;
+    radial-gradient(circle 34vw at 16% 24%, rgba(76, 212, 160, 0.42), transparent 60%),
+    radial-gradient(circle 30vw at 82% 20%, rgba(227, 184, 97, 0.34), transparent 58%),
+    radial-gradient(circle 28vw at 55% 86%, rgba(44, 168, 122, 0.36), transparent 62%);
+  animation: auroraDrift 14s ease-in-out infinite alternate;
   will-change: transform;
 }
 .hero-showcase.is-paused .hero-aurora { animation-play-state: paused; }
 @keyframes auroraDrift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(2.5%, -2%, 0) scale(1.04); }
-  100% { transform: translate3d(-2%, 2.5%, 0) scale(1.02); }
+  0% { transform: translate3d(-2%, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -3%, 0) scale(1.06); }
+  100% { transform: translate3d(-1.5%, 3%, 0) scale(1.03); }
+}
+
+/* Crisp Architectural Drafting Grid Overlay behind Hero Content */
+.hero-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 234, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 30%, transparent 100%);
+}
+
+/* Hero Eyebrow Glass Pill with Animated Border Beam */
+.hero-showcase .eyebrow.hero-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.95rem 0.42rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(12, 26, 22, 0.72);
+  border: 1px solid rgba(76, 212, 160, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  margin-bottom: 1.05rem;
+}
+.hero-showcase .eyebrow.hero-eyebrow-pill::before {
+  display: none;
 }
 
 /* Restrained Champagne-Mint Eyebrow Shimmer (keeps H1 crisp pure white) */
@@ -800,12 +840,12 @@ a { text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: linear-gradient(95deg, #E3B861 0%, #F7E8B5 32%, #4CD4A0 62%, #E3B861 100%);
+  background: linear-gradient(95deg, #E3B861 0%, #FFF0C2 32%, #6EE7B7 62%, #E3B861 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
-  animation: eyebrowShimmer 8s linear infinite;
+  animation: eyebrowShimmer 6.5s linear infinite;
 }
 @keyframes eyebrowShimmer {
   0% { background-position: 0% 50%; }
@@ -814,36 +854,203 @@ a { text-decoration: none; }
 
 /* Live Dynamic Momentum Pulse Indicator */
 .live-pulse-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: #4CD4A0;
   display: inline-block;
   flex-shrink: 0;
-  box-shadow: 0 0 0 0 rgba(76, 212, 160, 0.72);
-  animation: livePulse 2.4s ease-out infinite;
+  box-shadow: 0 0 0 0 rgba(76, 212, 160, 0.8);
+  animation: livePulse 2s ease-out infinite;
 }
 @keyframes livePulse {
-  0% { box-shadow: 0 0 0 0 rgba(76, 212, 160, 0.7); }
-  70% { box-shadow: 0 0 0 9px rgba(76, 212, 160, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(76, 212, 160, 0.78); }
+  70% { box-shadow: 0 0 0 10px rgba(76, 212, 160, 0); }
   100% { box-shadow: 0 0 0 0 rgba(76, 212, 160, 0); }
 }
 
-/* ReactBits-Inspired Pointer Spotlight Cards */
+/* Frosted Glass Hero Action Pills */
+.hero-showcase .btn-outline {
+  border-radius: 999px;
+  background: rgba(15, 31, 27, 0.56);
+  border-color: rgba(244, 241, 234, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+.hero-showcase .btn-outline:hover {
+  transform: translateY(-2px);
+  border-color: #4CD4A0;
+  background: rgba(76, 212, 160, 0.16);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(76, 212, 160, 0.28);
+}
+
+/* Shiny Specular Sweep + Tactile Magnetic Lift on Primary Mint CTA */
+.btn-mint {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4CD4A0 0%, #34C38F 100%);
+  box-shadow: 0 8px 22px rgba(76, 212, 160, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+}
+.btn-mint::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-mint:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(76, 212, 160, 0.42);
+}
+.btn-mint:hover::after { left: 130%; }
+.btn-mint:active { transform: translateY(0) scale(0.985); }
+
+/* Hero Folio Card — Animated Border Beam + Interactive 3D Tilt */
+.hero-showcase .hero-folio {
+  position: relative;
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  background:
+    linear-gradient(155deg, rgba(16, 38, 31, 0.94) 0%, rgba(10, 23, 19, 0.96) 100%) padding-box,
+    conic-gradient(from var(--beam-angle), rgba(227, 184, 97, 0.28) 0%, rgba(76, 212, 160, 0.85) 22%, rgba(227, 184, 97, 0.22) 48%, rgba(227, 184, 97, 0.72) 72%, rgba(227, 184, 97, 0.28) 100%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.48), 0 0 42px rgba(76, 212, 160, 0.10);
+  border-radius: 18px;
+  padding: 1.55rem;
+  animation: borderBeamSpin 10s linear infinite;
+}
+@keyframes borderBeamSpin {
+  to { --beam-angle: 360deg; }
+}
+.hero-showcase .podium-item {
+  transition: transform 0.18s ease, background-color 0.18s ease;
+  border-radius: 6px;
+  padding-inline: 0.35rem;
+  margin-inline: -0.35rem;
+}
+.hero-showcase .podium-item:hover {
+  transform: translateX(4px);
+  background: rgba(76, 212, 160, 0.08);
+}
+
+/* Kinetic Infinite Top-Cities Marquee Band */
+.city-marquee-band {
+  background: #08120F;
+  border-top: 1px solid rgba(76, 212, 160, 0.16);
+  border-bottom: 1px solid rgba(227, 184, 97, 0.26);
+  padding-block: 0.82rem;
+  overflow: hidden;
+  position: relative;
+}
+.city-marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+.city-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.7rem;
+  padding-inline: 0.35rem;
+  animation: marqueeScroll 42s linear infinite;
+  will-change: transform;
+}
+.city-marquee-band:hover .city-marquee-track,
+.city-marquee-band:focus-within .city-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #E6EFEA;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.marquee-chip:hover {
+  border-color: #4CD4A0;
+  background: rgba(76, 212, 160, 0.14);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+.marquee-chip strong { color: #E3B861; font-weight: 600; font-size: 0.76rem; }
+.marquee-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.36rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #4CD4A0;
+}
+
+/* ReactBits-Inspired Dual-Layer Pointer Spotlight & Sheen Cards */
 .showcase-card,
 .school-card-visual,
 .hub-feature-card,
 .guide-card,
+.region-panel,
 .hero-folio {
   position: relative;
   --mx: 50%;
   --my: 50%;
+}
+.showcase-img-wrap,
+.school-card-media {
+  position: relative;
+}
+.showcase-img-wrap::before,
+.school-card-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.showcase-card:hover .showcase-img-wrap::before,
+.school-card-visual:hover .school-card-media::before {
+  transform: translateX(120%);
+}
+.showcase-card:hover,
+.school-card-visual:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgba(15, 31, 27, 0.14), 0 0 0 1px rgba(20, 83, 60, 0.35);
 }
 @media (hover: hover) and (pointer: fine) {
   .showcase-card::after,
   .school-card-visual::after,
   .hub-feature-card::after,
   .guide-card::after,
+  .region-panel::after,
   .hero-folio::after {
     content: "";
     position: absolute;
@@ -851,32 +1058,54 @@ a { text-decoration: none; }
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.28s ease;
-    background: radial-gradient(320px circle at var(--mx) var(--my), rgba(76, 212, 160, 0.14), transparent 60%);
+    transition: opacity 0.25s ease;
+    background: radial-gradient(360px circle at var(--mx) var(--my), rgba(76, 212, 160, 0.20), transparent 58%);
   }
   .hero-folio::after {
-    background: radial-gradient(340px circle at var(--mx) var(--my), rgba(227, 184, 97, 0.16), transparent 62%);
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(227, 184, 97, 0.22), transparent 60%);
   }
   .showcase-card:hover::after,
   .school-card-visual:hover::after,
   .hub-feature-card:hover::after,
   .guide-card:hover::after,
+  .region-panel:hover::after,
   .hero-folio:hover::after {
     opacity: 1;
   }
 }
 
-/* Tactile Magnetic Lift on Primary Hero Mint Button */
-.btn-mint {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+/* Enhanced Dynamic Ranking Ribbon with Ambient Glow */
+.dyn-ribbon {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(10, 22, 18, 0.18);
 }
-.btn-mint:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(76, 212, 160, 0.32);
+.dyn-ribbon::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 280px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(76, 212, 160, 0.24), transparent 68%);
+  pointer-events: none;
 }
-.btn-mint:active { transform: translateY(0) scale(0.985); }
+.dyn-ribbon > * { position: relative; z-index: 1; }
 
-/* Motion-Safe Scroll-Driven Stagger Enhancement (never traps SSR content invisible) */
+/* Progressive-Enhancement Scroll Reveal (SSR is ALWAYS opacity: 1!) */
+.motion-ready [data-reveal].will-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+}
+.motion-ready [data-reveal] {
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.motion-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Motion-Safe Visibility Guarantee for Hero SSR Content */
 .hero-showcase .eyebrow,
 .hero-showcase h1,
 .hero-showcase .hero-lead,
@@ -887,12 +1116,22 @@ a { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora,
   .eyebrow-shimmer,
-  .live-pulse-dot { animation: none !important; }
+  .live-pulse-dot,
+  .city-marquee-track,
+  .hero-showcase .hero-folio { animation: none !important; }
+  .hero-showcase .hero-folio { transform: none !important; border-color: rgba(227, 184, 97, 0.42); }
   .eyebrow-shimmer { color: #E3B861 !important; -webkit-text-fill-color: #E3B861; background: none; }
   .scroll-progress-bar { display: none; }
+  .city-marquee-track { flex-wrap: wrap; width: auto; justify-content: center; }
+  .city-marquee-clone { display: none !important; }
+  .motion-ready [data-reveal].will-reveal { opacity: 1 !important; transform: none !important; }
   .showcase-card::after,
   .school-card-visual::after,
   .hub-feature-card::after,
   .guide-card::after,
-  .hero-folio::after { display: none; }
+  .region-panel::after,
+  .hero-folio::after,
+  .showcase-img-wrap::before,
+  .school-card-media::before,
+  .btn-mint::after { display: none; }
 }

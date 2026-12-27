@@ -2017,12 +2017,76 @@
   // 17c. Pointer Spotlight Tracking (--mx / --my) on Editorial Cards
   if (finePointer && !prefersReduced) {
     document.addEventListener("pointermove", (e) => {
-      const card = e.target.closest(".showcase-card, .school-card-visual, .hub-feature-card, .guide-card, .hero-folio");
+      const card = e.target.closest(".showcase-card, .school-card-visual, .hub-feature-card, .guide-card, .region-panel, .hero-folio");
       if (!card) return;
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${((e.clientX - r.left) / Math.max(1, r.width)) * 100}%`);
       card.style.setProperty("--my", `${((e.clientY - r.top) / Math.max(1, r.height)) * 100}%`);
     }, { passive: true });
+  }
+
+  // 17d. Hero Folio Interactive 3D Tilt (ReactBits-inspired, fine pointer only)
+  const heroFolio = document.querySelector(".hero-showcase .hero-folio");
+  if (heroFolio && finePointer && !prefersReduced) {
+    heroFolio.addEventListener("pointermove", (e) => {
+      const r = heroFolio.getBoundingClientRect();
+      const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+      const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+      heroFolio.style.setProperty("--rx", `${(-py * 5).toFixed(2)}deg`);
+      heroFolio.style.setProperty("--ry", `${(px * 6).toFixed(2)}deg`);
+    }, { passive: true });
+    heroFolio.addEventListener("pointerleave", () => {
+      heroFolio.style.setProperty("--rx", "0deg");
+      heroFolio.style.setProperty("--ry", "0deg");
+    });
+  }
+
+  // 17e. Subtle Scroll-Linked Hero Backdrop Parallax (GPU-only transform)
+  const heroBgImg = document.querySelector(".hero-bg-img");
+  if (heroBgImg && heroShowcase && !prefersReduced) {
+    let pTick = false;
+    window.addEventListener("scroll", () => {
+      if (pTick) return;
+      pTick = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(heroShowcase.offsetHeight, window.scrollY || 0);
+        heroBgImg.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0) scale(1.04)`;
+        pTick = false;
+      });
+    }, { passive: true });
+  }
+
+  // 17f. Progressive-Enhancement Scroll Reveal (SSR remains opacity: 1 always)
+  if (!prefersReduced && "IntersectionObserver" in window) {
+    const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (revealEls.length) {
+      document.documentElement.classList.add("motion-ready");
+      const vh = window.innerHeight || 800;
+      const ro = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (en.isIntersecting) {
+            en.target.classList.remove("will-reveal");
+            en.target.classList.add("is-in");
+            ro.unobserve(en.target);
+          }
+        }
+      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+      for (const el of revealEls) {
+        if (el.getBoundingClientRect().top > vh * 0.94) {
+          el.classList.add("will-reveal");
+          ro.observe(el);
+        } else {
+          el.classList.add("is-in");
+        }
+      }
+      // Safety net so nothing can ever stay hidden on weird mobile scroll jumps
+      setTimeout(() => {
+        for (const el of revealEls) {
+          el.classList.remove("will-reveal");
+          el.classList.add("is-in");
+        }
+      }, 2800);
+    }
   }
 
   // 14. WebMCP Registration (Multi-Tool AI Browser Agent Discovery)
