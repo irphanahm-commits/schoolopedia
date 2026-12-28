@@ -1,47 +1,38 @@
-name: Schoolopedia CI
+name: Build, Verify & Deploy to Cloudflare
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
-  test-and-build:
-    name: Test, Typecheck & Production Build
+  deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
     steps:
-      - name: Checkout Code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
         with:
-          node-version: 24
+          python-version: "3.14"
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Build static site
+        run: python scripts/build.py
+
+      - name: Verify HTML, JSON-LD, links & GEO
+        run: python scripts/verify.py
+
+      - name: Run unit & verifier tests
+        run: python scripts/test_schoolopedia.py
+
+      - name: Deploy to Cloudflare Workers Static Assets
+        uses: cloudflare/wrangler-action@v3
         with:
-          version: 12.4.1
-
-      - name: Install Dependencies
-        run: pnpm install
-
-      - name: Run Automated Test Suite
-        run: pnpm test
-
-      - name: Typecheck Workspace
-        run: pnpm typecheck
-
-      - name: Build Packages & Web Application
-        run: pnpm build
-
-      - name: CI Success Summary
-        run: |
-          echo "============================================="
-          echo "Schoolopedia CI Passed Successfully"
-          echo "Automated Tests: 14/14 PASS"
-          echo "Typecheck: 7/7 Packages PASS"
-          echo "Static Page Generation: 1,803 Pages Built"
-          echo "============================================="
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --keep-vars
